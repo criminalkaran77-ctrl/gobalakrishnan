@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IBM‑FE — Interactive Form Validation</title>
+  <meta name="description" content="Accessible, interactive client-side form validation demo (GitHub Pages ready)." />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #14161a;
+      --text: #e6e6e6;
+      --muted: #9aa1a9;
+      --brand: #3ddc97;
+      --brand-weak: #2ea87a;
+      --danger: #ff6161;
+      --warning: #ffb020;
+      --focus: #7cc0ff;
+      --ok: #3ddc97;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 10% -10%, #1c2026 0%, var(--bg) 60%);
+      color: var(--text);
+      font: 16px/1.5 var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 36px auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #171a1f 0%, var(--panel) 100%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      border: 1px solid #242a31;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: 0.2px;
+    }
+    p.lead { color: var(--muted); margin-top: 0; }
+
+    form { display: grid; gap: 18px; }
+
+    .row { display: grid; gap: 16px; }
+    @media (min-width: 720px) { .row.two { grid-template-columns: 1fr 1fr; } }
+
+    label { display: block; margin-bottom: 6px; color: #d7dde4; font-weight: 600; }
+
+    .field { position: relative; }
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #2a3139;
+      background: #0f1115;
+      color: var(--text);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(124,192,255,0.2);
+    }
+
+    .help { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+    .error { color: var(--danger); font-size: 13px; margin-top: 6px; display: none; }
+    .ok { color: var(--ok); font-size: 13px; margin-top: 6px; display: none; }
+
+    .invalid input, .invalid select { border-color: var(--danger); }
+    .invalid input:focus, .invalid select:focus { box-shadow: 0 0 0 3px rgba(255,97,97,0.2); }
+
+    .strength {
+      display: grid; gap: 6px; margin-top: 6px;
+      grid-template-columns: 1fr;
+    }
+    meter { width: 100%; height: 10px; }
+
+    .checkbox {
+      display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start;
+      padding: 12px; border: 1px dashed #2a3139; border-radius: 12px; background: #0f1115;
+    }
+    .checkbox input { margin-top: 3px; }
+
+    .actions { display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 4px; }
+
+    button[type="submit"]{
+      background: var(--brand);
+      border: none;
+      color: #0a0f0a;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+    button[disabled] { opacity: 0.6; cursor: not-allowed; }
+    button:hover:not([disabled]){ filter: saturate(1.1); transform: translateY(-1px); }
+
+    .summary {
+      margin: 8px 0 0; padding: 12px 14px; border-radius: 12px;
+      background: #181b21; border: 1px solid #2a3139; color: #ffd9d9;
+      display: none;
+    }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; background: #0f1115; color: var(--text);
+      border: 1px solid #2a3139; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-labelledby="title">
+      <h1 id="title">Create your account</h1>
+      <p class="lead">Interactive, accessible client‑side validation with instant feedback. Ready for GitHub Pages.</p>
+
+      <form id="registrationForm" novalidate>
+        <div class="row two">
+          <div class="field" id="group-fullName">
+            <label for="fullName">Full name <span aria-hidden="true">*</span></label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Ada Lovelace" required aria-describedby="fullNameHelp fullNameError" />
+            <div id="fullNameHelp" class="help">Minimum 2 characters, letters & spaces only.</div>
+            <div id="fullNameError" class="error" role="alert"></div>
+            <div class="ok" id="fullNameOk">Looks good ✓</div>
+          </div>
+
+          <div class="field" id="group-email">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ada@example.com" required aria-describedby="emailError" />
+            <div id="emailError" class="error" role="alert"></div>
+            <div class="ok" id="emailOk">Valid email ✓</div>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="field" id="group-password">
+            <label for="password">Password <span aria-hidden="true">*</span></label>
+            <input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="passwordHelp passwordError passwordStrengthText" />
+            <div id="passwordHelp" class="help">8+ chars with upper, lower, number, and symbol.</div>
+            <div class="strength">
+              <meter id="passwordStrength" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>
+              <div id="passwordStrengthText" class="help" aria-live="polite"></div>
+            </div>
+            <div id="passwordError" class="error" role="alert"></div>
+          </div>
+
+          <div class="field" id="group-confirm">
+            <label for="confirmPassword">Confirm password <span aria-hidden="true">*</span></label>
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required aria-describedby="confirmError" />
+            <div id="confirmError" class="error" role="alert"></div>
+            <div class="ok" id="confirmOk">Passwords match ✓</div>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="field" id="group-phone">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" aria-describedby="phoneHelp phoneError" />
+            <div id="phoneHelp" class="help">Optional. Accepts +country code and 7–15 digits.</div>
+            <div id="phoneError" class="error" role="alert"></div>
+            <div class="ok" id="phoneOk">Looks valid ✓</div>
+          </div>
+
+          <div class="field" id="group-country">
+            <label for="country">Country <span aria-hidden="true">*</span></label>
+            <select id="country" name="country" required aria-describedby="countryError">
+              <option value="">Select a country…</option>
+              <option>India</option>
+              <option>United States</option>
+              <option>United Kingdom</option>
+              <option>Germany</option>
+              <option>Japan</option>
+              <option>Australia</option>
+            </select>
+            <div id="countryError" class="error" role="alert"></div>
+            <div class="ok" id="countryOk">Selected ✓</div>
+          </div>
+        </div>
+
+        <div class="checkbox" id="group-terms">
+          <input id="terms" name="terms" type="checkbox" required aria-describedby="termsError" />
+          <label for="terms">I agree to the <a href="#" aria-label="terms and conditions (opens in a new tab)" target="_blank" rel="noopener">Terms & Conditions</a>.<span aria-hidden="true"> *</span></label>
+          <div id="termsError" class="error" role="alert" style="grid-column: 1 / -1;"></div>
+        </div>
+
+        <div id="errorSummary" class="summary" role="alert" aria-live="assertive"></div>
+
+        <div class="actions">
+          <button id="submitBtn" type="submit" disabled>Create account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">✅ Account created. This is a demo; no data was sent.</div>
+
+  <script>
+    // Utility functions
+    const $ = (sel) => document.querySelector(sel);
+    const $g = (id) => document.getElementById(id);
+
+    function setValidity(groupId, ok, msg = "") {
+      const group = $g(groupId);
+      const input = group.querySelector('input, select');
+      const err = group.querySelector('.error');
+      const okEl = group.querySelector('.ok');
+      if (ok) {
+        group.classList.remove('invalid');
+        input.setAttribute('aria-invalid', 'false');
+        if (err) { err.textContent = ''; err.style.display = 'none'; }
+        if (okEl) { okEl.style.display = 'block'; }
+      } else {
+        group.classList.add('invalid');
+        input.setAttribute('aria-invalid', 'true');
+        if (okEl) { okEl.style.display = 'none'; }
+        if (err) { err.textContent = msg; err.style.display = 'block'; }
+      }
+    }
+
+    function clearOk(groupId){
+      const group = $g(groupId);
+      const okEl = group.querySelector('.ok');
+      if (okEl) okEl.style.display = 'none';
+    }
+
+    // Validators
+    const nameRe = /^[A-Za-z][A-Za-z ]{1,}$/;
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const phoneRe = /^\+?[0-9()\-\s]{7,20}$/;
+
+    function scorePassword(pw) {
+      let s = 0;
+      if (!pw) return 0;
+      if (pw.length >= 8) s++;
+      if (/[a-z]/.test(pw)) s++;
+      if (/[A-Z]/.test(pw)) s++;
+      if (/[0-9]/.test(pw)) s++;
+      if (/[^A-Za-z0-9]/.test(pw)) s++;
+      // cap score to 4 to fit meter max
+      return Math.min(4, Math.max(0, s - 1));
+    }
+
+    const fields = {
+      fullName: () => {
+        const v = $g('fullName').value.trim();
+        if (!v) return setValidity('group-fullName', false, 'Full name is required.');
+        if (!nameRe.test(v)) return setValidity('group-fullName', false, 'Use letters and spaces, min 2 characters.');
+        return setValidity('group-fullName', true);
+      },
+      email: () => {
+        const v = $g('email').value.trim();
+        if (!v) return setValidity('group-email', false, 'Email is required.');
+        if (!emailRe.test(v)) return setValidity('group-email', false, 'Enter a valid email like name@domain.com.');
+        return setValidity('group-email', true);
+      },
+      password: () => {
+        const v = $g('password').value;
+        const meter = $g('passwordStrength');
+        const text = $g('passwordStrengthText');
+        const score = scorePassword(v);
+        meter.value = score;
+        const labels = ['Very weak', 'Weak', 'Okay', 'Good', 'Strong'];
+        text.textContent = v ? Strength: ${labels[score]} : '';
+        if (!v) return setValidity('group-password', false, 'Password is required.');
+        const strong = v.length >= 8 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v);
+        if (!strong) return setValidity('group-password', false, 'Use 8+ chars with upper, lower, number, and symbol.');
+        return setValidity('group-password', true);
+      },
+      confirm: () => {
+        const p1 = $g('password').value;
+        const p2 = $g('confirmPassword').value;
+        if (!p2) return setValidity('group-confirm', false, 'Please confirm your password.');
+        if (p1 !== p2) return setValidity('group-confirm', false, 'Passwords do not match.');
+        return setValidity('group-confirm', true);
+      },
+      phone: () => {
+        const v = $g('phone').value.trim();
+        if (!v) { clearOk('group-phone'); return setValidity('group-phone', true); }
+        if (!phoneRe.test(v)) return setValidity('group-phone', false, 'Enter a valid phone number (7–15 digits).');
+        return setValidity('group-phone', true);
+      },
+      country: () => {
+        const v = $g('country').value;
+        if (!v) return setValidity('group-country', false, 'Please select a country.');
+        return setValidity('group-country', true);
+      },
+      terms: () => {
+        const v = $g('terms').checked;
+        if (!v) return setValidity('group-terms', false, 'You must agree to continue.');
+        return setValidity('group-terms', true);
+      }
+    };
+
+    // Wire up events
+    $g('fullName').addEventListener('input', fields.fullName);
+    $g('email').addEventListener('input', fields.email);
+    $g('password').addEventListener('input', () => { fields.password(); fields.confirm(); });
+    $g('confirmPassword').addEventListener('input', fields.confirm);
+    $g('phone').addEventListener('input', fields.phone);
+    $g('country').addEventListener('change', fields.country);
+    $g('terms').addEventListener('change', fields.terms);
+
+    // Enable/disable submit based on validity
+    const form = $g('registrationForm');
+    const submitBtn = $g('submitBtn');
+    function evaluateForm() {
+      // trigger validators without showing summary
+      const checks = [fields.fullName, fields.email, fields.password, fields.confirm, fields.phone, fields.country, fields.terms];
+      let allOk = true;
+      for (const fn of checks) {
+        // Temporarily track class to infer validity
+        const before = form.querySelectorAll('.invalid').length;
+        fn();
+        const after = form.querySelectorAll('.invalid').length;
+        // If new invalid was added by this validator, mark not ok
+        if (after > before) allOk = false;
+      }
+      submitBtn.disabled = !allOk;
+      return allOk;
+    }
+
+    form.addEventListener('input', evaluateForm);
+    form.addEventListener('change', evaluateForm);
+
+    function buildSummary() {
+      const errors = Array.from(form.querySelectorAll('.field.invalid .error, .checkbox.invalid .error'))
+        .map(e => e.textContent)
+        .filter(Boolean);
+      const box = $g('errorSummary');
+      if (errors.length) {
+        box.innerHTML = '<strong>Please fix the following:</strong><ul>' + errors.map(e => <li>${e}</li>).join('') + '</ul>';
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+        box.textContent = '';
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Run all validators and show a summary if needed
+      const allOk = [fields.fullName, fields.email, fields.password, fields.confirm, fields.phone, fields.country, fields.terms]
+        .map(fn => fn()) || evaluateForm();
+      buildSummary();
+
+      if (!form.querySelector('.invalid')) {
+        // Demo success: show toast and reset
+        const toast = $g('toast');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        form.reset();
+        // Clear statuses
+        Array.from(form.querySelectorAll('.ok')).forEach(el => el.style.display = 'none');
+        Array.from(form.querySelectorAll('.error')).forEach(el => { el.style.display = 'none'; el.textContent=''; });
+        $g('passwordStrength').value = 0;
+        $g('passwordStrengthText').textContent = '';
+        submitBtn.disabled = true;
+        $g('errorSummary').style.display = 'none';
+        $g('errorSummary').textContent = '';
+      } else {
+        // Focus first invalid input for accessibility
+        const firstInvalid = form.querySelector('.invalid input, .invalid select');
+        if (firstInvalid) firstInvalid.focus();
+      }
+    });
+
+    // Initial state
+    evaluateForm();
+  </script>
+</body>
+</html>
